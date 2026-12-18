@@ -43,13 +43,14 @@ button:focus-visible{outline:2px solid var(--leader);outline-offset:2px}
 .sheet-in{max-width:640px;margin:0 auto;display:grid;gap:14px}
 .sheet header{display:flex;justify-content:space-between;align-items:center}
 .cat{font-size:12px;color:var(--leader);letter-spacing:.06em}
-#close{width:44px;height:44px;margin:-12px -12px -8px 0;display:grid;place-items:center;color:var(--ink-dim)}
-#close:hover{color:var(--channel)}
+#close,.close{width:44px;height:44px;margin:-12px -12px -8px 0;display:grid;place-items:center;color:var(--ink-dim)}
+#close:hover,.close:hover{color:var(--channel)}
 .sheet h2{margin:0;font-size:13px;font-weight:500;letter-spacing:.08em;color:var(--ink-dim)}
 .note{margin:0;font-size:12px;line-height:1.7;color:var(--ink-dim)}
 .story{display:grid;gap:12px;font-family:var(--f-text);font-size:16px;line-height:1.9}
 .story p{margin:0;display:grid;grid-template-columns:4.2em 1fr;gap:8px}
 .story span.n{font-family:var(--f-ui);font-size:12px;color:var(--leader);letter-spacing:.06em;padding-top:.45em;font-variant-numeric:tabular-nums}
+.story p.intro{display:block}
 .story .live{color:var(--ink-dim)}
 @media (max-width:520px){.mark h1{font-size:19px}.hint{max-width:26ch}}
 </style>
@@ -64,9 +65,17 @@ button:focus-visible{outline:2px solid var(--leader);outline-offset:2px}
     <button id="read" type="button">글로 읽기</button>
     <button id="again" type="button">다시 치기</button>
     <button id="pdf" type="button" hidden>PDF 저장</button>
+    <button id="about" type="button">소개</button>
   </div>
 </div>
 
+
+<section class="sheet" id="aboutSheet" hidden aria-label="소개">
+  <div class="sheet-in">
+    <header><span class="cat">소개</span><button class="close" id="aboutClose" type="button" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" stroke-width="1"/></svg></button></header>
+    <div class="story"><p class="intro"><span>&lt;글자로 번개치기&gt;는 자연 현상인 번개를 관찰해 그 원리를 타이포그래피의 영역으로 불러옵니다. 번개는 구름에서 뻗어 나온 방전 통로가 불규칙하게 갈라지며 내려오고, 여러 환경 조건에 따라 예측할 수 없는 경로를 따라 빛줄기를 만듭니다. 이 원리에서 출발해 판형을 먼저 정하고 여백과 글을 앉히는 조판 관습을 뒤집어, 글자와 글줄이 생겨나는 우연한 과정에서 판형을 결정해 봅니다.</span></p></div>
+  </div>
+</section>
 
 <section class="sheet" id="sheet" hidden aria-label="글로 읽기">
   <div class="sheet-in">
@@ -130,6 +139,7 @@ const isLast = () => strikes >= MAXS - 1;
 const MIN_CARRY = 3; // 문장 끝 1~2자만 다음 뇌격으로 넘기지 않는다
 const MAX_KM = 16, CAP = 10; // 16km: 관측된 낙뢰 최고 시작 고도. 뇌격 1회 = 1km
 let MAXS = 1, PW_R = 0;
+const Z = () => W < 600 ? 1.8 : 1; // 모바일: 확대된 채로 뇌격이 생긴다
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- canvas ----------
@@ -179,9 +189,9 @@ function reset(){
   fitView = null; drag = null; glyphs = []; branches = []; mainPts = []; segTexts = []; strikes = 0; flash = 0; used = new Set(); bid = 0; endAt = 0;
   MAXS = 1 + Math.floor(Math.random()*MAX_KM); // J: 뇌격 수 1~16 랜덤
   PW_R = Math.random(); resize(); // J: 판면 가로 너비도 다시 뽑기 (화면 너비의 15~100%)
-  cam.cx = cam.tx = W/2; cam.s = cam.ts = 1;
+  cam.cx = cam.tx = W/2; cam.s = cam.ts = Z();
   const y0 = 40;
-  cam.cy = cam.ty = y0 + H*0.32;
+  cam.cy = cam.ty = y0 + H*0.32/Z();
   newSegment(W/2 + rnd(-40,40), y0, mk(OPENING, false), new Set());
   renderStory(); updateHud();
 }
@@ -193,7 +203,7 @@ function newSegment(x, y, root, seen){
   seg = {id: strikes, x0:x, y0:y, ground: y + segHeight(), t0: clock, hit: null, seen: seen || new Set()};
   branches = [];
   spawn(null, root && root.text.trim() ? root : pickFrag(seg.seen), x, y, Math.PI/2, Infinity); // 줄기는 끝까지 간다
-  cam.ty = y + H*0.30;
+  cam.ty = y + H*0.30/cam.ts;
 }
 
 // H: 갈래마다 태어날 때 길이(글자 수)를 무작위로 정한다. 짧은 갈래가 많고 긴 갈래는 드물다.
@@ -313,12 +323,12 @@ addEventListener('pointermove', e => {
 addEventListener('pointerup', e => {
   if (!drag) return;
   if (!drag.moved && fitView){
-    if (cam.ts < 0.99){ // zoom in to read where tapped
+    if (cam.ts < Z()*0.99){ // zoom in to read where tapped
       const wy = (e.clientY - H/2)/cam.s + cam.cy; // 클릭한 높이
       const pool = glyphs.filter(g => g.state === 'main' && g.ch !== ' ');
       let best = null; for (const g of (pool.length ? pool : glyphs)) if (!best || Math.abs(g.y - wy) < Math.abs(best.y - wy)) best = g;
       if (best){ cam.tx = best.x; cam.ty = best.y; } // 어디를 눌러도 그 높이의 확정 글자가 화면 정중앙으로
-      cam.ts = 1;
+      cam.ts = Z();
     } else { cam.tx = fitView.x; cam.ty = fitView.y; cam.ts = fitView.s; }
   }
   drag = null;
@@ -344,8 +354,10 @@ function renderStory(){
 }
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '이어서' : '멈춤'; };
 $('again').onclick = () => { paused = false; $('pause').textContent = '멈춤'; reset(); };
-$('read').onclick = () => { $('sheet').hidden = false; renderStory(); };
+$('read').onclick = () => { $('aboutSheet').hidden = true; $('sheet').hidden = false; renderStory(); };
 $('close').onclick = () => { $('sheet').hidden = true; };
+$('about').onclick = () => { $('sheet').hidden = true; $('aboutSheet').hidden = false; };
+$('aboutClose').onclick = () => { $('aboutSheet').hidden = true; };
 // ---------- 인쇄용 PDF (프로토타입 F) ----------
 // 10pt 글자, 글줄 영역 상하좌우 20mm 여백. 전체 세로 길이 ÷ 뇌격 수 = 판면의 세로.
 // 확정 경로 C100(글자별 불투명도), 남은 갈래 K100. 뇌격 글자 외에는 아무것도 넣지 않는다.
@@ -444,8 +456,9 @@ function update(){
     for (const b of branches.slice()) if (b.alive && clock >= b.nextAt) step(b);
     if (mode === 'leader') updateHud();
     if (mode === 'leader'){ // 구간이 화면보다 길어져서, 모든 뇌격에서 가장 아래 갈래를 따라간다
-      let low = -Infinity; for (const b of branches) if (b.alive && b.y > low) low = b.y;
-      if (low > -Infinity) cam.ty = Math.max(cam.ty, low - H*0.3);
+      let low = -Infinity, lb = null; for (const b of branches) if (b.alive && b.y > low){ low = b.y; lb = b; }
+      if (low > -Infinity) cam.ty = Math.max(cam.ty, low - H*0.3/cam.ts);
+      if (lb && cam.ts > 1) cam.tx = lb.x; // 확대 중에는 가장 아래 갈래를 가로로도 따라간다
     }
   } else if (mode === 'return'){
     if (clock - seg.tHit > (reduce ? 400 : 1300)) afterStrike();
