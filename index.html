@@ -43,13 +43,14 @@ button:focus-visible{outline:2px solid var(--leader);outline-offset:2px}
 .sheet-in{max-width:640px;margin:0 auto;display:grid;gap:14px}
 .sheet header{display:flex;justify-content:space-between;align-items:center}
 .cat{font-size:12px;color:var(--leader);letter-spacing:.06em}
-#close{width:44px;height:44px;margin:-12px -12px -8px 0;display:grid;place-items:center;color:var(--ink-dim)}
-#close:hover{color:var(--channel)}
+#close,.close{width:44px;height:44px;margin:-12px -12px -8px 0;display:grid;place-items:center;color:var(--ink-dim)}
+#close:hover,.close:hover{color:var(--channel)}
 .sheet h2{margin:0;font-size:13px;font-weight:500;letter-spacing:.08em;color:var(--ink-dim)}
 .note{margin:0;font-size:12px;line-height:1.7;color:var(--ink-dim)}
 .story{display:grid;gap:12px;font-family:var(--f-text);font-size:16px;line-height:1.9}
 .story p{margin:0;display:grid;grid-template-columns:4.2em 1fr;gap:8px}
 .story span.n{font-family:var(--f-ui);font-size:12px;color:var(--leader);letter-spacing:.06em;padding-top:.45em;font-variant-numeric:tabular-nums}
+.story p.intro{display:block}
 .story .live{color:var(--ink-dim)}
 @media (max-width:520px){.mark h1{font-size:19px}.hint{max-width:26ch}}
 </style>
@@ -64,9 +65,17 @@ button:focus-visible{outline:2px solid var(--leader);outline-offset:2px}
     <button id="read" type="button">글로 읽기</button>
     <button id="again" type="button">다시 치기</button>
     <button id="pdf" type="button" hidden>PDF 저장</button>
+    <button id="about" type="button">소개</button>
   </div>
 </div>
 
+
+<section class="sheet" id="aboutSheet" hidden aria-label="소개">
+  <div class="sheet-in">
+    <header><span class="cat">소개</span><button class="close" id="aboutClose" type="button" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" stroke-width="1"/></svg></button></header>
+    <div class="story"><p class="intro"><span>&lt;글자로 번개치기&gt;는 자연 현상인 번개를 관찰해 그 원리를 타이포그래피의 영역으로 불러옵니다. 번개는 구름에서 뻗어 나온 방전 통로가 불규칙하게 갈라지며 내려오고, 여러 환경 조건에 따라 예측할 수 없는 경로를 따라 빛줄기를 만듭니다. 이 원리에서 출발해 판형을 먼저 정하고 여백과 글을 앉히는 조판 관습을 뒤집어, 글자와 글줄이 생겨나는 우연한 과정에서 판형을 결정해 봅니다.</span></p></div>
+  </div>
+</section>
 
 <section class="sheet" id="sheet" hidden aria-label="글로 읽기">
   <div class="sheet-in">
@@ -345,8 +354,10 @@ function renderStory(){
 }
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '이어서' : '멈춤'; };
 $('again').onclick = () => { paused = false; $('pause').textContent = '멈춤'; reset(); };
-$('read').onclick = () => { $('sheet').hidden = false; renderStory(); };
+$('read').onclick = () => { $('aboutSheet').hidden = true; $('sheet').hidden = false; renderStory(); };
 $('close').onclick = () => { $('sheet').hidden = true; };
+$('about').onclick = () => { $('sheet').hidden = true; $('aboutSheet').hidden = false; };
+$('aboutClose').onclick = () => { $('aboutSheet').hidden = true; };
 // ---------- 인쇄용 PDF (프로토타입 F) ----------
 // 10pt 글자, 글줄 영역 상하좌우 20mm 여백. 전체 세로 길이 ÷ 뇌격 수 = 판면의 세로.
 // 확정 경로 C100(글자별 불투명도), 남은 갈래 K100. 뇌격 글자 외에는 아무것도 넣지 않는다.
