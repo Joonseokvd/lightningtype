@@ -130,6 +130,7 @@ const isLast = () => strikes >= MAXS - 1;
 const MIN_CARRY = 3; // 문장 끝 1~2자만 다음 뇌격으로 넘기지 않는다
 const MAX_KM = 16, CAP = 10; // 16km: 관측된 낙뢰 최고 시작 고도. 뇌격 1회 = 1km
 let MAXS = 1, PW_R = 0;
+const Z = () => W < 600 ? 1.8 : 1; // 모바일: 확대된 채로 뇌격이 생긴다
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- canvas ----------
@@ -179,9 +180,9 @@ function reset(){
   fitView = null; drag = null; glyphs = []; branches = []; mainPts = []; segTexts = []; strikes = 0; flash = 0; used = new Set(); bid = 0; endAt = 0;
   MAXS = 1 + Math.floor(Math.random()*MAX_KM); // J: 뇌격 수 1~16 랜덤
   PW_R = Math.random(); resize(); // J: 판면 가로 너비도 다시 뽑기 (화면 너비의 15~100%)
-  cam.cx = cam.tx = W/2; cam.s = cam.ts = 1;
+  cam.cx = cam.tx = W/2; cam.s = cam.ts = Z();
   const y0 = 40;
-  cam.cy = cam.ty = y0 + H*0.32;
+  cam.cy = cam.ty = y0 + H*0.32/Z();
   newSegment(W/2 + rnd(-40,40), y0, mk(OPENING, false), new Set());
   renderStory(); updateHud();
 }
@@ -193,7 +194,7 @@ function newSegment(x, y, root, seen){
   seg = {id: strikes, x0:x, y0:y, ground: y + segHeight(), t0: clock, hit: null, seen: seen || new Set()};
   branches = [];
   spawn(null, root && root.text.trim() ? root : pickFrag(seg.seen), x, y, Math.PI/2, Infinity); // 줄기는 끝까지 간다
-  cam.ty = y + H*0.30;
+  cam.ty = y + H*0.30/cam.ts;
 }
 
 // H: 갈래마다 태어날 때 길이(글자 수)를 무작위로 정한다. 짧은 갈래가 많고 긴 갈래는 드물다.
@@ -313,12 +314,12 @@ addEventListener('pointermove', e => {
 addEventListener('pointerup', e => {
   if (!drag) return;
   if (!drag.moved && fitView){
-    if (cam.ts < 0.99){ // zoom in to read where tapped
+    if (cam.ts < Z()*0.99){ // zoom in to read where tapped
       const wy = (e.clientY - H/2)/cam.s + cam.cy; // 클릭한 높이
       const pool = glyphs.filter(g => g.state === 'main' && g.ch !== ' ');
       let best = null; for (const g of (pool.length ? pool : glyphs)) if (!best || Math.abs(g.y - wy) < Math.abs(best.y - wy)) best = g;
       if (best){ cam.tx = best.x; cam.ty = best.y; } // 어디를 눌러도 그 높이의 확정 글자가 화면 정중앙으로
-      cam.ts = 1;
+      cam.ts = Z();
     } else { cam.tx = fitView.x; cam.ty = fitView.y; cam.ts = fitView.s; }
   }
   drag = null;
@@ -444,8 +445,9 @@ function update(){
     for (const b of branches.slice()) if (b.alive && clock >= b.nextAt) step(b);
     if (mode === 'leader') updateHud();
     if (mode === 'leader'){ // 구간이 화면보다 길어져서, 모든 뇌격에서 가장 아래 갈래를 따라간다
-      let low = -Infinity; for (const b of branches) if (b.alive && b.y > low) low = b.y;
-      if (low > -Infinity) cam.ty = Math.max(cam.ty, low - H*0.3);
+      let low = -Infinity, lb = null; for (const b of branches) if (b.alive && b.y > low){ low = b.y; lb = b; }
+      if (low > -Infinity) cam.ty = Math.max(cam.ty, low - H*0.3/cam.ts);
+      if (lb && cam.ts > 1) cam.tx = lb.x; // 확대 중에는 가장 아래 갈래를 가로로도 따라간다
     }
   } else if (mode === 'return'){
     if (clock - seg.tHit > (reduce ? 400 : 1300)) afterStrike();
