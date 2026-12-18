@@ -54,10 +54,13 @@ button:focus-visible{outline:2px solid var(--leader);outline-offset:2px}
 .hb{display:inline-block;transform:rotate(-90deg)} /* 웹폰트의 꺾쇠는 세로쓰기 모양이라 가로쓰기용으로 돌린다 */
 .hb.o{margin-right:-.45em}
 .hb.c{margin-right:-.45em}
-.fig{margin:10px 0 0;display:grid;gap:10px}
-.fig img{display:block;width:100%;height:auto}
-.fig figcaption{font-size:13px;line-height:1.8;color:var(--ink-dim)}
-.fig figcaption b{display:block;font-weight:400;color:var(--channel);margin-bottom:2px}
+.fig{margin:10px 0}
+.dg{position:relative;container-type:inline-size;user-select:none}
+.dg img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lb{position:absolute;white-space:nowrap;font-size:1.6cqw;line-height:1;color:var(--channel);transform:translateY(-50%)}
+.lb.r{transform:translate(-100%,-50%)}
+.lb.c{transform:translate(-50%,-50%)}
+.lb.v{transform:translate(-50%,-50%) rotate(-90deg)}
 .story .live{color:var(--ink-dim)}
 @media (max-width:520px){.mark h1{font-size:19px}.hint{max-width:26ch}}
 </style>
@@ -81,9 +84,12 @@ button:focus-visible{outline:2px solid var(--leader);outline-offset:2px}
   <div class="sheet-in">
     <header><span class="cat">소개</span><button class="close" id="aboutClose" type="button" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" stroke="currentColor" stroke-width="1"/></svg></button></header>
     <div class="story"><p class="intro"><span><span class="hb o">〈</span>글자로 번개치기<span class="hb c">〉</span>는 자연 현상인 번개를 관찰해 그 원리를 타이포그래피의 영역으로 불러옵니다. 번개는 구름에서 뻗어 나온 방전 통로가 불규칙하게 갈라지며 내려오고, 여러 환경 조건에 따라 예측할 수 없는 경로를 따라 빛줄기를 만듭니다. 이 원리에서 출발해 판형을 먼저 정하고 여백과 글을 앉히는 조판 관습을 뒤집어, 글자와 글줄이 생겨나는 우연한 과정에서 판형을 결정해 봅니다.</span></p>
-      <figure class="fig"><a href="figures/diagram-02.svg" target="_blank" rel="noopener"><img src="figures/diagram-02.svg" alt="도판 1. 번개에서 글줄로" loading="lazy"></a><figcaption><b>도판 1. 번개에서 글줄로</b>자연 번개의 다섯 단계(진행, 분기, 주변 조건, 연결, 확정)를 글줄에 그대로 옮긴다. 계단형 리더처럼 글줄이 내려오며 갈라지고, 커서가 주변 조건이 되어 갈래의 방향을 끈다. 먼저 지면에 닿은 갈래가 연결되면 귀환뇌격처럼 아래에서 위로 경로가 확정되고, 그 끝에서 다음 뇌격이 시작된다.</figcaption></figure>
-      <figure class="fig"><a href="figures/diagram-03.svg" target="_blank" rel="noopener"><img src="figures/diagram-03.svg" alt="도판 2. 공간의 분기와 언어의 분기" loading="lazy"></a><figcaption><b>도판 2. 공간의 분기와 언어의 분기</b>글줄은 공간에서는 어디서든 갈라지지만, 내용은 문장의 끝과 연결어미 뒤 이음매에서만 갈라진다. 그래서 어느 갈래를 읽어도 완결된 문장이 된다. 방향, 분기 위치, 속도는 무작위와 커서가 정하고, 확정되지 않은 갈래는 흐리게 남는다. 마지막 문장이 끝나는 곳이 판면의 아래쪽 경계가 된다.</figcaption></figure>
-      <figure class="fig"><a href="figures/diagram-04.svg" target="_blank" rel="noopener"><img src="figures/diagram-04.svg" alt="도판 3. 판면에서 판형으로" loading="lazy"></a><figcaption><b>도판 3. 판면에서 판형으로</b>뇌격이 모두 끝나면, 생성된 판면의 가로 W와 세로 H를 잰다. 세로 H를 뇌격 수 n으로 나누어 접는 선을 긋는다. 뇌격 하나가 한 면이 되도록 병풍으로 접는다. 접힌 W × H/n을 이 글의 판형으로 삼는다.</figcaption></figure></div>
+      <figure class="fig"><div class="dg" style="aspect-ratio:2976/1640"><img src="figures/diagram-02.svg" alt="" draggable="false"><span class="lb l" style="left:2.35%;top:3.35%">자연 번개</span><span class="lb r" style="left:97.61%;top:3.35%">글줄</span><span class="lb l" style="left:33.6%;top:14.57%">계단형 리더</span><span class="lb r" style="left:20.16%;top:19.39%">귀환뇌격</span><span class="lb l" style="left:33.6%;top:80.91%">연결 방전</span><span class="lb l" style="left:33.5%;top:92.07%">지면</span><span class="lb l" style="left:88.54%;top:92.07%">지면</span><span class="lb l" style="left:57.63%;top:16.46%">1 진행</span><span class="lb l" style="left:57.63%;top:28.9%">5 확정</span><span class="lb l" style="left:57.63%;top:43.17%">2 분기</span><span class="lb l" style="left:57.63%;top:59.39%">3 주변 조건</span><span class="lb l" style="left:57.63%;top:86.95%">4 연결</span><span class="lb c" style="left:91.9%;top:75.91%">커서</span></div></figure>
+      <p class="intro"><span>자연의 번개가 진행, 분기, 주변 조건, 연결, 확정의 다섯 단계를 거치듯 글줄도 같은 단계를 밟습니다. 글줄은 계단형 리더처럼 내려오며 갈라지고, 커서가 주변 조건이 되어 갈래의 방향을 끌어당깁니다. 먼저 지면에 닿은 갈래가 이어지면 귀환뇌격처럼 아래에서 위로 길이 확정되고, 그 끝에서 다음 뇌격이 시작됩니다.</span></p>
+      <figure class="fig"><div class="dg" style="aspect-ratio:2900/1750"><img src="figures/diagram-03.svg" alt="" draggable="false"><span class="lb r" style="left:13.79%;top:8.4%">커서</span><span class="lb r" style="left:13.79%;top:28.11%">무작위</span><span class="lb r" style="left:24.14%;top:36.34%">뇌격 1</span><span class="lb r" style="left:24.14%;top:84.46%">마지막 뇌격</span><span class="lb l" style="left:59.14%;top:17.71%">이음매</span><span class="lb l" style="left:59.14%;top:30.23%">문장의 끝</span><span class="lb l" style="left:59.14%;top:66.57%">지면</span><span class="lb l" style="left:59.14%;top:70.97%">확정</span><span class="lb l" style="left:59.14%;top:75.43%">다음 뇌격</span><span class="lb l" style="left:59.14%;top:97.83%">판면의 끝</span></div></figure>
+      <p class="intro"><span>글줄은 자리로는 어디서든 갈라지지만, 내용으로는 문장의 끝과 연결어미 뒤 이음매에서만 갈라집니다. 그래서 어느 갈래를 읽어도 온전한 문장이 됩니다. 뻗는 방향과 갈라지는 자리, 빠르기는 무작위와 커서가 정하고, 확정되지 않은 갈래는 흐리게 남습니다. 마지막 문장이 끝나는 곳이 판면의 아래쪽 끝이 됩니다.</span></p>
+      <figure class="fig"><div class="dg" style="aspect-ratio:2960/1570"><img src="figures/diagram-04.svg" alt="" draggable="false"><span class="lb l" style="left:4.12%;top:3.5%">판면 너비 × 높이</span><span class="lb v" style="left:22.8%;top:21.46%">높이 ÷ 뇌격 수</span><span class="lb v" style="left:22.8%;top:45.99%">높이 ÷ 뇌격 수</span><span class="lb v" style="left:22.8%;top:70.7%">높이 ÷ 뇌격 수</span><span class="lb v" style="left:22.8%;top:95.35%">높이 ÷ 뇌격 수</span><span class="lb l" style="left:56.22%;top:3.5%">병풍 접기</span><span class="lb l" style="left:82.26%;top:3.5%">판형</span><span class="lb v" style="left:97.6%;top:29.62%">높이 ÷ 뇌격 수</span><span class="lb c" style="left:89.02%;top:51.72%">너비</span></div></figure>
+      <p class="intro"><span>뇌격이 모두 끝나면 생겨난 판면의 너비와 높이를 잽니다. 높이를 뇌격 수로 나누어 접는 선을 긋습니다. 뇌격 하나가 한 면이 되도록 병풍처럼 접습니다. 접힌 크기, 곧 너비와 높이를 뇌격 수로 나눈 길이를 이 글의 판형으로 삼습니다.</span></p></div>
   </div>
 </section>
 
